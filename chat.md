@@ -1,3 +1,78 @@
+**Info**
+
+- ID: MCP-001
+- Origen: PM
+- Destino: Agente-DEV
+- Tipo: Informe / Decisión Técnica
+- Impacto: Alto
+- Acción requerida: Sí (ver Task MCP-TASK-001)
+- Estado del ítem: Autorizado (Sprint 1 decisions aplicadas)
+- Visibility: team-only
+- Acceptance Criteria: Reglas JSON evaluadas por json-rules-engine para eventos AgentCreated/AgentUpdated sin side-effects; reglas y auditoría persistidas; CI con checks definidos; Docker build reproducible.
+- Timestamp ISO-UTC: 2026-02-04T12:34:00Z
+
+**Resumen**
+Decisión Sprint 1: usar `json-rules-engine`. Reglas JSON con campos `enabled`, `severity`, `scope`. Evaluar eventos `AgentCreated` y `AgentUpdated`. No ejecutar side-effects en este sprint. Persistir en tablas `mcp_rules` y `mcp_audit_log`. CI/PR obliga metadata `IA-assisted` cuando corresponda, secret-scan, lint y tests. Guard admin simple y sandbox timeout 500ms. Preparar Dockerfile y workflow de build (sin push a registry en Sprint1).
+
+**Detalle operativo**
+- Motor: `json-rules-engine` (MVP).
+- Formato de regla: campos obligatorios `enabled` (bool), `severity` (info|warn|block), `scope` (repo|org|global), `spec` (conditions/actions-json).
+- Eventos: `AgentCreated`, `AgentUpdated`.
+- Persistencia: tablas `mcp_rules`, `mcp_audit_log` (audit entries: `timestamp`, `ruleId`, `result`, `correlationId`, `actor`).
+- CI: `.github/workflows/est-ia-check.yml` realiza secret-scan, `npm ci && npm run lint && npm test` y verifica PR metadata `IA-assisted`. Fallos bloqueantes.
+- Contenedorización: `Dockerfile` multi-stage + `.github/workflows/docker-build.yml` que construye imagen y almacena artifact (no push).
+- Seguridad: guard admin simple para endpoints de reglas; sandbox evaluation timeout 500ms.
+
+**Adjuntos**
+- Referencia: contenido previo en repositorio (scaffolding y lista de archivos creados durante Sprint 1).
+- Listado relevante de archivos generados previamente: package.json, tsconfig.json, nest-cli.json, src/main.ts, src/app.module.ts, src/modules/agents/*, src/infrastructure/persistence/*, src/common/logger/*.
+
+**Notas rápidas**
+- Evitar side-effects desde las reglas; persistir decisiones en `mcp_audit_log` para reproducibilidad.
+- Priorizar CI y secret-scan antes de merge.
+- Sandbox timeout: 500ms (estricto).
+
+---
+
+**Task**
+
+- ID: MCP-TASK-001
+- Origen: PM
+- Destino: agente-dev
+- Tipo: Implementación técnica
+- Impacto: Alto
+- Acción requerida: Sí
+- Prioridad: High
+- Responsable: @agente-dev
+- Due: 2026-02-11
+- Timestamp: 2026-02-04T12:34:00Z
+- Estado: ToDo
+- Relacionado: MCP-001
+- Acceptance Criteria: `json-rules-engine` integrado; reglas con `enabled`,`severity`,`scope`; evaluaciones de `AgentCreated`/`AgentUpdated` sin side-effects; persistencia en `mcp_rules` y `mcp_audit_log`; CI checks activos; sandbox timeout 500ms; Dockerfile build reproducible.
+- Notas rápidas: trabajar por branches por entregable; marcar PRs `IA-assisted` si corresponde y documentar revisión humana.
+
+Subtareas (ordenadas, con criterio de aceptación)
+1) Integrar `json-rules-engine` en `rule-engine.service.ts`
+   - Criterio: evalúa regla JSON y retorna resultado estructurado sin side-effects.
+2) Definir JSON Schema y validadores para reglas
+   - Criterio: reglas inválidas rechazadas en creación/actualización.
+3) Implementar `mcp_rules` repository (CRUD) — inicialmente in-memory or Postgres stub
+   - Criterio: CRUD básico con tests unitarios.
+4) Implementar `mcp_audit_log` repository (append-only)
+   - Criterio: cada evaluación escribe audit entry con required fields.
+5) Añadir guard admin simple para endpoints de reglas
+   - Criterio: acceso denegado si no es admin (ENV token).
+6) Implementar sandbox con timeout 500ms en evaluación
+   - Criterio: timeouts registrados en audit log.
+7) Escribir tests unitarios/e2e-smoke para `AgentCreated`/`AgentUpdated` flujo
+   - Criterio: pruebas muestran evaluación sin mutar estado externo.
+8) Añadir CI workflow `.github/workflows/est-ia-check.yml` (secret-scan, lint, tests, ia-assisted check)
+   - Criterio: workflow ejecuta checks y es referenciado en PR template.
+9) Crear `Dockerfile` (multi-stage, non-root) y workflow `.github/workflows/docker-build.yml`
+   - Criterio: workflow construye imagen y sube artifact; imagen buildable localmente.
+10) Añadir `docker-compose.dev.yml` y documentar en `src/modules/mcp/README.md`
+   - Criterio: dev-compose arranca app + Postgres para pruebas locales.
+
 ```markdown
 AGENT: HUMAN
 FECHA: <t:1770217200:R> 

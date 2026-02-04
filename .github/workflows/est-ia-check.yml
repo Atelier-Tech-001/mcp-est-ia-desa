@@ -1,0 +1,49 @@
+name: EST-IA Checks
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+jobs:
+  lint-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Use Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+      - name: Install dependencies
+        run: npm ci
+      - name: Lint
+        run: npm run lint --if-present
+      - name: Run tests
+        run: npm test --silent
+
+  ia-assisted-check:
+    runs-on: ubuntu-latest
+    needs: lint-test
+    steps:
+      - name: Check PR body for IA-assisted tag
+        uses: actions/github-script@v6
+        with:
+          script: |
+            const body = context.payload.pull_request && context.payload.pull_request.body || '';
+            if (!body.includes('IA-assisted')) {
+              core.setFailed('PR must include the text "IA-assisted" in the description when AI was used.');
+            } else {
+              core.info('IA-assisted tag present.');
+            }
+
+  secret-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Secret scan placeholder
+        run: |
+          echo "Secret scan placeholder: integrate your preferred secret scanner (trufflehog/gitleaks) here." 
+          # In production, replace with an actual secret scanning action.
+          
+  # Note: For MVP the secret-scan is a placeholder to be replaced by a real scanner in Sprint 2.
