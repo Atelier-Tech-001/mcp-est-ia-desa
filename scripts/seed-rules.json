@@ -15,14 +15,20 @@
   {
     "id": "r2",
     "enabled": true,
+    "name": "Bloquear AgentUpdated (demo)",
     "severity": "block",
     "scope": ["agents"],
+    "description": "Ejemplo demo: bloquea operaciones de tipo AgentUpdated iniciadas por agentes IA en este entorno de demostración.",
     "spec": {
       "conditions": {
         "all": [
           { "fact": "type", "operator": "equal", "value": "AgentUpdated" }
         ]
       }
+    },
+    "metadata": {
+      "createdBy": "mcp-demo",
+      "purpose": "demo-audit"
     }
   }
 ]
