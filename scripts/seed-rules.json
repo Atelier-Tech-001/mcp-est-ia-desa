@@ -1,0 +1,28 @@
+[
+  {
+    "id": "r1",
+    "enabled": true,
+    "severity": "warn",
+    "scope": ["agents"],
+    "spec": {
+      "conditions": {
+        "all": [
+          { "fact": "type", "operator": "equal", "value": "AgentCreated" }
+        ]
+      }
+    }
+  },
+  {
+    "id": "r2",
+    "enabled": true,
+    "severity": "block",
+    "scope": ["agents"],
+    "spec": {
+      "conditions": {
+        "all": [
+          { "fact": "type", "operator": "equal", "value": "AgentUpdated" }
+        ]
+      }
+    }
+  }
+]

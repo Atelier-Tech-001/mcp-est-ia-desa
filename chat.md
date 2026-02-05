@@ -113,6 +113,35 @@ Resultado esperado
 - `/healthz` responde 200 OK con `{"status":"ok"}`.
 
 Fin de instrucción.
+
+---
+
+**Demo Implementado (Sprint1 - Opcional para revisión del agente-dev)**
+
+- Endpoint demo: `POST /mcp/evaluate-demo` — evalúa eventos de ejemplo contra reglas seed.
+- Archivos añadidos para demo:
+   - `src/modules/mcp/mcp.module.ts`
+   - `src/modules/mcp/mcp.service.ts`
+   - `src/modules/mcp/rule-engine.service.ts`
+   - `src/modules/mcp/controllers/demo.controller.ts`
+   - `src/infrastructure/persistence/inmemory-mcp.repository.ts`
+   - `scripts/seed-rules.json`
+   - `scripts/run-demo.sh`
+
+Instrucciones rápidas para el agente-dev:
+1. Asegúrate de instalar dependencias: `npm ci` (si planeas usar `json-rules-engine`, ejecutar `npm install json-rules-engine`).
+2. Levanta la app (local): `npm run start:dev` o usando `docker-compose -f docker-compose.dev.yml up --build`.
+3. Ejecuta demo: `bash scripts/run-demo.sh` (requiere `jq` para formato; opcional).
+4. Verifica que `scripts/demo-audit.log` contiene las entradas de evaluación.
+
+Notas técnicas:
+- El `RuleEngineService` intentará usar `json-rules-engine` si está instalado; si no, usa un evaluador fallback para la demo que soporta condiciones `equal` sobre facts simples.
+- `InMemoryMcpRepository` carga reglas desde `scripts/seed-rules.json` y persiste auditoría en `scripts/demo-audit.log` (append-only) para trazabilidad demo.
+- Esta implementación es un stub para demo; el agente-dev debe reemplazar repositorios por implementaciones Postgres y adaptar `rule-engine.service.ts` para usar `json-rules-engine` en producción.
+
+Acceptance para la demo:
+- POST `/mcp/evaluate-demo` devuelve resultados de evaluación y `scripts/demo-audit.log` contiene las entradas con `recordedAt`.
+
 ```
 
 ----
